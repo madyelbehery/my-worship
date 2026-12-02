@@ -6,45 +6,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <style>
   body { margin: 0; font-family: 'Segoe UI', sans-serif; background: #000; color: #fff; direction: rtl; user-select: none; -webkit-tap-highlight-color: transparent; }
-  
+
   /* شاشة الدخول */
   #lockScreen { position: fixed; inset: 0; background: #000; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; }
   .login-box { display: flex; flex-direction: column; gap: 12px; width: 250px; }
   #lockScreen input { padding: 15px; border-radius: 12px; border: 1px solid #333; background: #111; color: #fff; text-align: center; outline: none; }
   #lockScreen button { padding: 12px; border-radius: 10px; border: none; background: #4caf50; font-weight: bold; cursor: pointer; }
-  
+
   /* إخفاء أرقام الباسوورد */
   #passInput { -webkit-text-security: disc; text-security: disc; }
 
-  .header { text-align: center; padding: 20px; font-size: 24px; font-weight: bold; color: #4caf50; }
+  /* شريط التنقل بين الشهور */
+  .header { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 20px 10px 10px; }
+  #monthTitle { font-size: 22px; font-weight: bold; color: #4caf50; min-width: 170px; text-align: center; }
+  .nav-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #333; background: #111; color: #4caf50; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: 0.2s; }
+  .nav-btn:disabled { opacity: 0.2; cursor: default; }
+
   .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 10px; max-width: 450px; margin: 0 auto; }
-  
-  .day { 
-    width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; 
-    cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; border: 2px solid #222; color: #fff; 
+
+  .day {
+    width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; border: 2px solid #222; color: #fff;
   }
-  
+
   /* شكل اليوم الذي لم يأتِ بعد */
   .day.future { opacity: 0.2; cursor: default; filter: grayscale(1); pointer-events: none; }
 
   .quran-border { border-color: #0000FF !important; box-shadow: 0 0 12px #0000FF; border-width: 3px !important; }
-  
+
   .h-level-1 { color: #ff5252 !important; text-shadow: 0 0 8px #ff5252; }
   .h-level-2 { color: #ff1744 !important; text-shadow: 0 0 12px #ff1744; }
   .h-level-3 { color: #d50000 !important; text-shadow: 0 0 15px #d50000; }
   .h-level-4 { color: #8e0000 !important; text-shadow: 0 0 20px #ff0000, 0 0 5px #ffffff; }
 
   .day.today { outline: 2px solid #fff; outline-offset: 3px; }
-  
+
   .stats-container { max-width: 90%; margin: 10px auto; padding: 15px; background: #111; border-radius: 15px; border: 1px solid #222; }
   .stat-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; font-weight: bold; }
   .progress-bg { background: #222; height: 10px; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
   .progress-fill { height: 100%; transition: width 0.6s ease; }
-  
+
+  /* عداد الصلوات الفايتة */
+  .missed-box { max-width: 90%; margin: 10px auto; padding: 15px; background: #111; border-radius: 15px; border: 1px solid #3a1a1a; }
+  .missed-title { font-size: 13px; font-weight: bold; color: #ff5252; margin-bottom: 10px; text-align: center; }
+  .missed-row { display: flex; gap: 10px; }
+  .missed-item { flex: 1; background: #1a1a1a; border-radius: 12px; padding: 10px 5px; text-align: center; }
+  .missed-num { font-size: 28px; font-weight: 900; color: #ff5252; }
+  .missed-num.zero { color: #4caf50; }
+  .missed-desc { font-size: 11px; color: #aaa; margin-top: 2px; }
+
   .popup { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(8px); }
   .popup-content { background: #1a1a1a; padding: 20px; border-radius: 20px; width: 85%; max-width: 340px; text-align: center; border: 1px solid #333; }
-  
-  .popup-circle { width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; background: #2a2a2a; transition: 0.2s; }
+
+  .popup-circle { width: 58px; height: 58px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; background: #2a2a2a; transition: 0.2s; line-height: 1.25; }
+  .popup-circle small { font-size: 9px; opacity: 0.75; font-weight: normal; }
   .active-prayer { background: #4caf50; color: #000; font-weight: bold; }
   .prayer-hidden { display: none !important; } /* لإخفاء صلاة لم يحن موعدها */
 
@@ -54,10 +69,10 @@
   .habit-3 { background: #f44336; border-color: #ffffff; }
   .habit-4 { background: #ff1744; border-color: #ffffff; box-shadow: 0 0 15px #ff0000; font-weight: 900; }
 
-  .quran-section { width: 100%; background: #222; padding: 10px; border-radius: 12px; margin-top: 5px; border: 1px solid #0000FF; }
+  .quran-section { width: 100%; background: #222; padding: 10px; border-radius: 12px; margin-top: 5px; border: 1px solid #0000FF; box-sizing: border-box; }
   .quran-section h4 { margin: 0 0 10px 0; font-size: 14px; color: #0000FF; }
   .quran-inputs { display: flex; gap: 5px; justify-content: center; align-items: center; }
-  
+
   select, input[type="number"] { background: #000; border: 1px solid #333; color: #fff; border-radius: 5px; font-size: 12px; padding: 8px; outline: none; }
   #quranSurah { width: 40%; }
   .quran-num { width: 25%; }
@@ -79,7 +94,11 @@
 </div>
 
 <div id="mainContent" style="display:none;">
-  <div class="header" id="monthTitle"></div>
+  <div class="header">
+    <button class="nav-btn" id="prevBtn" onclick="changeMonth(-1)">›</button>
+    <div id="monthTitle"></div>
+    <button class="nav-btn" id="nextBtn" onclick="changeMonth(1)">‹</button>
+  </div>
   <div class="calendar" id="calendar"></div>
 
   <div class="stats-container">
@@ -87,6 +106,14 @@
     <div class="progress-bg"><div id="prayerBar" class="progress-fill" style="background:#4caf50; width:0%"></div></div>
     <div class="stat-label"><span>الالتزام بالعادات</span><span id="habitPercent">0%</span></div>
     <div class="progress-bg"><div id="habitBar" class="progress-fill" style="background:#e53935; width:0%"></div></div>
+  </div>
+
+  <div class="missed-box">
+    <div class="missed-title">🕌 الصلوات الفايتة</div>
+    <div class="missed-row">
+      <div class="missed-item"><div class="missed-num" id="missedMonth">0</div><div class="missed-desc" id="missedMonthLabel">في الشهر ده</div></div>
+      <div class="missed-item"><div class="missed-num" id="missedTotal">0</div><div class="missed-desc">الإجمالي من نوفمبر 2026</div></div>
+    </div>
   </div>
 
   <div class="data-management">
@@ -114,9 +141,79 @@
 </div>
 
 <script>
-const CORRECT_USER = "Mo", CORRECT_PASS = "123"; 
+const CORRECT_USER = "Mo", CORRECT_PASS = "123";
 let currentOpenDate = "";
 
+/* ====== بداية التتبع ====== */
+const START_YEAR = 2026, START_MONTH = 10; // نوفمبر 2026 (الشهور تبدأ من 0)
+
+/* ====== مواقيت الصلاة (القاهرة - طريقة الهيئة المصرية العامة للمساحة) ======
+   لو لقيت فرق دقايق عن المواقيت اللي بتعتمد عليها، عدّل هنا بالدقائق (+ أو -) */
+const LAT = 30.0444, LNG = 31.2357;
+const FAJR_ANGLE = 19.5, ISHA_ANGLE = 17.5;
+const ADJ = { fajr: 0, zuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+
+const prayerSchedule = [
+  {key:"fajr", n:"فجر"}, {key:"zuhr", n:"ظهر"}, {key:"asr", n:"عصر"}, {key:"maghrib", n:"مغرب"}, {key:"isha", n:"عشاء"}
+];
+
+const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+const fix = (a, m) => a - m * Math.floor(a / m);
+const timesCache = {};
+
+function calcTimes(y, m, d) {
+  const ck = y + "-" + m + "-" + d;
+  if (timesCache[ck]) return timesCache[ck];
+
+  const jd = Date.UTC(y, m, d, 12) / 86400000 + 2440587.5;
+  const D = jd - 2451545.0;
+  const g = fix(357.529 + 0.98560028 * D, 360);
+  const q = fix(280.459 + 0.98564736 * D, 360);
+  const L = fix(q + 1.915 * Math.sin(g * RAD) + 0.020 * Math.sin(2 * g * RAD), 360);
+  const e = 23.439 - 0.00000036 * D;
+  const RA = fix(Math.atan2(Math.cos(e * RAD) * Math.sin(L * RAD), Math.cos(L * RAD)) * DEG / 15, 24);
+  const eqt = fix(q / 15 - RA + 12, 24) - 12;
+  const decl = Math.asin(Math.sin(e * RAD) * Math.sin(L * RAD)) * DEG;
+
+  const dhuhr = 12 - eqt - LNG / 15; // بتوقيت UTC بالساعات
+
+  const T = (angle) => {
+    let c = (-Math.sin(angle * RAD) - Math.sin(LAT * RAD) * Math.sin(decl * RAD)) / (Math.cos(LAT * RAD) * Math.cos(decl * RAD));
+    c = Math.max(-1, Math.min(1, c));
+    return Math.acos(c) * DEG / 15;
+  };
+  const asrAngle = -Math.atan(1 / (1 + Math.tan(Math.abs(LAT - decl) * RAD))) * DEG; // العصر: ظل المثل
+
+  const base = Date.UTC(y, m, d);
+  const toTs = (h, key) => base + h * 3600000 + ADJ[key] * 60000;
+
+  const res = {
+    fajr: toTs(dhuhr - T(FAJR_ANGLE), "fajr"),
+    zuhr: toTs(dhuhr, "zuhr"),
+    asr: toTs(dhuhr + T(asrAngle), "asr"),
+    maghrib: toTs(dhuhr + T(0.833), "maghrib"),
+    isha: toTs(dhuhr + T(ISHA_ANGLE), "isha")
+  };
+  timesCache[ck] = res;
+  return res;
+}
+
+const fmtTime = (ts) => new Date(ts).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
+const isDue = (y, m, d, key) => Date.now() >= calcTimes(y, m, d)[key];
+
+/* ====== حالة العرض ====== */
+const realNow = new Date();
+const CUR_YEAR = realNow.getFullYear(), CUR_MONTH = realNow.getMonth();
+let viewYear = CUR_YEAR, viewMonth = CUR_MONTH;
+// لو الجهاز على تاريخ قبل بداية التتبع نبدأ من أول شهر
+if (viewYear * 12 + viewMonth < START_YEAR * 12 + START_MONTH) { viewYear = START_YEAR; viewMonth = START_MONTH; }
+
+const monthIndex = (y, m) => y * 12 + m;
+const keyOf = (y, m, d) => `d-${y}-${m + 1}-${d}`;
+const isCurrentView = () => viewYear === CUR_YEAR && viewMonth === CUR_MONTH;
+const todayNum = () => new Date().getDate();
+
+/* ====== القرآن ====== */
 const surahData = [
   ["الفاتحة",7],["البقرة",286],["آل عمران",200],["النساء",176],["المائدة",120],["الأنعام",165],["الأعراف",206],["الأنفال",75],["التوبة",129],["يونس",109],["هود",123],["يوسف",111],["الرعد",43],["إبراهيم",52],["الحجر",99],["النحل",128],["الإسراء",111],["الكهف",110],["مريم",98],["طه",135],["الأنبياء",112],["الحج",78],["المؤمنون",118],["النور",64],["الفرقان",77],["الشعراء",227],["النمل",93],["القصص",88],["العنكبوت",69],["الروم",60],["لقمان",34],["السجدة",30],["الأحزاب",73],["سبأ",54],["فاطر",45],["يس",83],["الصافات",182],["ص",88],["الزمر",75],["غافر",85],["فصلت",54],["الشورى",53],["الزخرف",89],["الدخان",59],["الجاثية",37],["الأحقاف",35],["محمد",38],["الفتح",29],["الحجرات",18],["ق",45],["الذاريات",60],["الطور",49],["النجم",62],["القمر",55],["الرحمن",78],["الواقعة",96],["الحديد",29],["المجادلة",22],["الحشر",24],["الممتحنة",13],["الصف",14],["الجمعة",11],["المنافقون",11],["التغابن",18],["الطلاق",12],["التحريم",12],["الملك",30],["القلم",52],["الحاقة",52],["المعارج",44],["نوح",28],["الجن",28],["المزمل",20],["المدثر",56],["القيامة",40],["الإنسان",31],["المرسلات",50],["النبأ",40],["النازعات",46],["عبس",42],["التكوير",29],["الانفطار",19],["المطففين",36],["الانشقاق",25],["البروج",22],["الطارق",17],["الأعلى",19],["الغاشية",26],["الفجر",30],["البلد",20],["الشمس",15],["الليل",21],["الضحى",11],["الشرح",8],["التين",8],["العلق",19],["القدر",5],["البينة",8],["الزلزلة",8],["العاديات",11],["القارعة",11],["التكاثر",8],["العصر",3],["الهمزة",9],["الفيل",5],["قريش",4],["الماعون",7],["الكوثر",3],["الكافرون",6],["النصر",3],["المسد",5],["الإخلاص",4],["الفلق",5],["الناس",6]
 ];
@@ -145,6 +242,7 @@ function autoSetTo() {
     document.getElementById("quranTo").value = (fV < max) ? fV + 1 : fV;
 }
 
+/* ====== الدخول ====== */
 function checkLogin() {
   if(document.getElementById("userInput").value === CORRECT_USER && document.getElementById("passInput").value === CORRECT_PASS) {
     document.getElementById("lockScreen").style.display = "none";
@@ -153,28 +251,43 @@ function checkLogin() {
   }
 }
 
-const now = new Date(), year = now.getFullYear(), month = now.getMonth(), todayDate = now.getDate(), currentHour = now.getHours();
-const prayerSchedule = [
-  {key:"fajr", h:4, n:"فجر"}, {key:"zuhr", h:12, n:"ظهر"}, {key:"asr", h:15, n:"عصر"}, {key:"maghrib", h:18, n:"مغرب"}, {key:"isha", h:19, n:"عشاء"}
-];
-
 function getData(dateStr) {
   const saved = localStorage.getItem(dateStr);
   return saved ? JSON.parse(saved) : { prayer: {}, habit: 0, quran: {s:"", f:"", t:""} };
 }
 
+/* ====== التنقل بين الشهور ====== */
+function changeMonth(delta) {
+  let idx = monthIndex(viewYear, viewMonth) + delta;
+  const minIdx = monthIndex(START_YEAR, START_MONTH), maxIdx = monthIndex(CUR_YEAR, CUR_MONTH);
+  if (idx < minIdx || idx > maxIdx) return;
+  viewYear = Math.floor(idx / 12);
+  viewMonth = idx % 12;
+  loadCalendar();
+}
+
+function updateNavButtons() {
+  const idx = monthIndex(viewYear, viewMonth);
+  document.getElementById("prevBtn").disabled = idx <= monthIndex(START_YEAR, START_MONTH);
+  document.getElementById("nextBtn").disabled = idx >= monthIndex(CUR_YEAR, CUR_MONTH);
+}
+
+/* ====== التقويم ====== */
 function loadCalendar() {
-  const cal = document.getElementById("calendar"), days = new Date(year, month + 1, 0).getDate();
-  document.getElementById("monthTitle").innerText = now.toLocaleString("ar", { month: "long", year: "numeric" });
+  const cal = document.getElementById("calendar");
+  const days = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const t = todayNum(), cur = isCurrentView();
+  const titleDate = new Date(viewYear, viewMonth, 1);
+  document.getElementById("monthTitle").innerText = titleDate.toLocaleString("ar", { month: "long", year: "numeric" });
   cal.innerHTML = "";
   for (let d = 1; d <= days; d++) {
-    const dStr = `d-${year}-${month+1}-${d}`, data = getData(dStr), div = document.createElement("div");
+    const dStr = keyOf(viewYear, viewMonth, d), data = getData(dStr), div = document.createElement("div");
     div.className = "day"; div.innerText = d;
-    
-    if (d > todayDate) {
+
+    if (cur && d > t) {
         div.classList.add("future");
     } else {
-        if (d === todayDate) div.classList.add("today");
+        if (cur && d === t) div.classList.add("today");
         let cols = [];
         prayerSchedule.forEach((p, i) => cols.push(`${data.prayer[p.key] ? "#4caf50" : "#222"} ${i*72}deg ${(i+1)*72}deg`));
         div.style.background = `conic-gradient(${cols.join(',')})`;
@@ -184,23 +297,27 @@ function loadCalendar() {
     }
     cal.appendChild(div);
   }
+  updateNavButtons();
   updateStats();
 }
 
+/* ====== نافذة اليوم ====== */
 function openPopup(dateStr, dNum) {
   currentOpenDate = dateStr;
   const data = getData(dateStr);
-  document.getElementById("popupDate").innerText = `يوم ${dNum}`;
+  const times = calcTimes(viewYear, viewMonth, dNum);
+  const monthName = new Date(viewYear, viewMonth, 1).toLocaleString("ar", { month: "long", year: "numeric" });
+  document.getElementById("popupDate").innerText = `يوم ${dNum} - ${monthName}`;
   const area = document.getElementById("circlesArea");
   area.innerHTML = "";
-  
+
   prayerSchedule.forEach(p => {
     const b = document.createElement("div");
-    // التحقق: إذا كان اليوم هو اليوم الحالي، نخفي الصلاة التي لم يحن وقتها بعد
-    const isFuturePrayer = (dNum === todayDate && currentHour < p.h);
-    
+    // نخفي الصلاة اللي لسه ماحنش وقتها (بالمواقيت الفعلية)
+    const isFuturePrayer = !isDue(viewYear, viewMonth, dNum, p.key);
+
     b.className = "popup-circle" + (data.prayer[p.key] ? " active-prayer" : "") + (isFuturePrayer ? " prayer-hidden" : "");
-    b.innerText = p.n;
+    b.innerHTML = `${p.n}<small>${fmtTime(times[p.key])}</small>`;
     b.onclick = () => { data.prayer[p.key] = !data.prayer[p.key]; saveInternal(dateStr, data); openPopup(dateStr, dNum); };
     area.appendChild(b);
   });
@@ -229,22 +346,62 @@ function saveAndClose() {
   loadCalendar();
 }
 
-function updateStats() {
-  let totalDueP = 0, doneP = 0, penaltyH = 0;
-  for (let d = 1; d <= todayDate; d++) {
-    const data = getData(`d-${year}-${month+1}-${d}`);
-    prayerSchedule.forEach(p => { if (d < todayDate || (d === todayDate && currentHour >= p.h)) { totalDueP++; if (data.prayer[p.key]) doneP++; } });
-    penaltyH += (Number(data.habit) || 0);
+/* ====== الإحصائيات وعداد الفايت ====== */
+// عدد (المستحق، المؤدّى) في شهر معين
+function monthPrayerCount(y, m) {
+  const lastDay = new Date(y, m + 1, 0).getDate();
+  const isCur = (y === CUR_YEAR && m === CUR_MONTH);
+  const upTo = isCur ? todayNum() : lastDay;
+  let due = 0, done = 0;
+  for (let d = 1; d <= upTo; d++) {
+    const data = getData(keyOf(y, m, d));
+    prayerSchedule.forEach(p => {
+      if (isDue(y, m, d, p.key)) { due++; if (data.prayer[p.key]) done++; }
+    });
   }
-  const pR = totalDueP > 0 ? Math.round((doneP/totalDueP)*100) : 0;
-  const maxH = todayDate * 4;
-  const hR = maxH > 0 ? Math.round(((maxH - penaltyH) / maxH) * 100) : 100;
-  document.getElementById("prayerBar").style.width = pR+"%";
-  document.getElementById("prayerPercent").innerText = pR+"%";
-  document.getElementById("habitBar").style.width = hR+"%";
-  document.getElementById("habitPercent").innerText = hR+"%";
+  return { due, done, missed: due - done };
 }
 
+function updateStats() {
+  const y = viewYear, m = viewMonth;
+  const lastDay = new Date(y, m + 1, 0).getDate();
+  const upTo = isCurrentView() ? todayNum() : lastDay;
+
+  const pc = monthPrayerCount(y, m);
+  let penaltyH = 0;
+  for (let d = 1; d <= upTo; d++) penaltyH += (Number(getData(keyOf(y, m, d)).habit) || 0);
+
+  const pR = pc.due > 0 ? Math.round((pc.done / pc.due) * 100) : 0;
+  const maxH = upTo * 4;
+  const hR = maxH > 0 ? Math.round(((maxH - penaltyH) / maxH) * 100) : 100;
+  document.getElementById("prayerBar").style.width = pR + "%";
+  document.getElementById("prayerPercent").innerText = pR + "%";
+  document.getElementById("habitBar").style.width = hR + "%";
+  document.getElementById("habitPercent").innerText = hR + "%";
+
+  // الفايت في الشهر المعروض
+  const mm = document.getElementById("missedMonth");
+  mm.innerText = pc.missed;
+  mm.className = "missed-num" + (pc.missed === 0 ? " zero" : "");
+  document.getElementById("missedMonthLabel").innerText =
+    "في " + (isCurrentView() ? "الشهر ده (لحد دلوقتي)" : new Date(y, m, 1).toLocaleString("ar", { month: "long", year: "numeric" }));
+
+  // الإجمالي من بداية التتبع لحد دلوقتي
+  let total = 0;
+  for (let idx = monthIndex(START_YEAR, START_MONTH); idx <= monthIndex(CUR_YEAR, CUR_MONTH); idx++) {
+    total += monthPrayerCount(Math.floor(idx / 12), idx % 12).missed;
+  }
+  const mt = document.getElementById("missedTotal");
+  mt.innerText = total;
+  mt.className = "missed-num" + (total === 0 ? " zero" : "");
+}
+
+// تحديث العداد كل دقيقة عشان يلحق مواعيد الصلوات
+setInterval(() => {
+  if (document.getElementById("mainContent").style.display === "block") updateStats();
+}, 60000);
+
+/* ====== نسخ احتياطي ====== */
 function exportData() {
   const allData = {};
   for (let i = 0; i < localStorage.length; i++) {
